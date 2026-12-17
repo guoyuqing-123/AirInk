@@ -44,8 +44,8 @@ class BaseMode:
     def process(self, landmarks: Optional[np.ndarray], now: float, cam_size: tuple) -> tuple[FSMResult, List[PointerEvent]]:
         """One frame → map → smooth → fsm → dispatch events."""
         events: List[PointerEvent] = []
-        if landmarks is not None and len(landmarks) > 0:
-            lm = landmarks[0]
+        if landmarks is not None and landmarks.ndim == 2 and landmarks.shape[0] >= 21:
+            lm = landmarks
             cam_x, cam_y = lm[IDX_INDEX_TIP, 0], lm[IDX_INDEX_TIP, 1]
             sx, sy = self.mapper.map(cam_x, cam_y)
             sx_s, sy_s = self.smoother.filter(sx, sy)
