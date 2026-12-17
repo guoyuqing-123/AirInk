@@ -463,6 +463,12 @@ class MainWindow(QMainWindow):
         else:
             self.tracker.close()
             self.camera.stop()
+            self._status_label.setText("● 已暂停")
+            self._status_label.setStyleSheet("color: #ff9800; font-weight: bold;")
+            self._ui_enable_btn.setText("启动")
+            self._ui_enable_btn.setEnabled(True)
+            self._calibrate_btn.setEnabled(True)
+            self._mode_combo.setEnabled(True)
 
         result = wizard.get_result()
         if result:
@@ -471,8 +477,13 @@ class MainWindow(QMainWindow):
             self.cfg["calibration"] = result.to_dict()
             save_config(self.cfg)
             self._apply_calibration_status()
-            QMessageBox.information(self, "校准完成",
-                                    f"校准成功！中心误差: {result.center_error:.1f}px\n点击「启动」开始使用。")
+            if was_running:
+                QMessageBox.information(self, "校准完成",
+                                        f"校准成功！中心误差: {result.center_error:.1f}px")
+            else:
+                QMessageBox.information(self, "校准完成",
+                                        f"校准成功！中心误差: {result.center_error:.1f}px\n"
+                                        "点击主界面的「启动」开始使用 AirInk。")
 
     def _calib_get_frame(self):
         frame, ts = self.camera.get_frame()

@@ -89,7 +89,7 @@ class OverlayHUD(QWidget):
     def _draw_cursor_ring(self, p: QPainter):
         x, y = self._cursor_pos
         c = self.rect()
-        if not c.contains(QPointF(x, y)):
+        if not QRectF(self.rect()).contains(QPointF(x, y)):
             return
         color = MODE_COLORS.get(self._mode, QColor(120, 120, 120))
         alpha = int(255 * self._opacity)
