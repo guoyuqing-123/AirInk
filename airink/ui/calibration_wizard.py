@@ -242,7 +242,9 @@ class CalibrationWizard(QWidget):
                 p.setBrush(QBrush(QColor(120, 120, 120, 50)))
                 p.drawEllipse(QPointF(x, y), 14, 14)
 
-        if self._current_finger_xy is not None and not self._done:
+        if (self._current_finger_xy is not None
+                and not self._done
+                and self._target_idx < len(TARGET_POINTS_NORM)):
             fx, fy = self._current_finger_xy
             screen_fx = int(fx * sw)
             screen_fy = int(fy * sh)
