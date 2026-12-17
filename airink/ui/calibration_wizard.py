@@ -2,7 +2,7 @@ from __future__ import annotations
 import time
 from typing import List, Tuple, Optional
 
-from PySide6.QtCore import Qt, QTimer, QPointF, QRectF
+from PySide6.QtCore import Qt, QTimer, QPointF, QRectF, Signal
 from PySide6.QtGui import QPainter, QPen, QColor, QBrush
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
@@ -25,6 +25,8 @@ POINT_NAMES = ["左上", "右上", "右下", "左下", "中心"]
 
 class CalibrationWizard(QWidget):
     """Fullscreen 5-point calibration overlay."""
+
+    finished = Signal()
 
     def __init__(self, screen_rect: Tuple[int, int, int, int],
                  get_current_frame):
@@ -68,7 +70,7 @@ class CalibrationWizard(QWidget):
         btn_row = QHBoxLayout()
         btn_row.addStretch()
         self._cancel_btn = QPushButton("取消")
-        self._cancel_btn.clicked.connect(self.close)
+        self._cancel_btn.clicked.connect(self._on_cancel)
         self._cancel_btn.setStyleSheet("padding: 8px 24px; font-size: 16px;")
         btn_row.addWidget(self._cancel_btn)
 
@@ -285,7 +287,19 @@ class CalibrationWizard(QWidget):
         )
         self._timer.stop()
         self._done = True
+        self.finished.emit()
         self.close()
+
+    def _on_cancel(self):
+        self._timer.stop()
+        self.finished.emit()
+        self.close()
+
+    def closeEvent(self, event):
+        self._timer.stop()
+        if not self._done:
+            self._result = None
+        super().closeEvent(event)
 
     def get_result(self) -> Optional[CalibrationStore]:
         return self._result

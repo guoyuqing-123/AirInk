@@ -454,7 +454,7 @@ class MainWindow(QMainWindow):
         vr = get_virtual_screen_rect()
         wizard = CalibrationWizard(vr, self._calib_get_frame)
         loop = QEventLoop()
-        wizard.destroyed.connect(loop.quit)
+        wizard.finished.connect(loop.quit)
         wizard.showFullScreen()
         loop.exec()
 
